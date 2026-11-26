@@ -11,8 +11,14 @@
 
 ## 🌐 Live Deployment & Quick Launch
 
-[![Deploy to Streamlit Cloud](https://img.shields.io/badge/Deploy-Streamlit%20Community%20Cloud-FF4B4B?style=for-the-badge&logo=streamlit&logoColor=white)](https://share.streamlit.io/deploy?repository=SHIVANSHI-27/credit-card-fraud-detection&branch=main&mainModule=app.py)
+[![Live App](https://img.shields.io/badge/🚀%20Live%20App-SentinelGuard-FF4B4B?style=for-the-badge&logo=streamlit&logoColor=white)](https://shivanshi-27-credit-card-fraud-detection-app-oq4h2h.streamlit.app/)
 
+👉 **[Open SentinelGuard Live →](https://shivanshi-27-credit-card-fraud-detection-app-oq4h2h.streamlit.app/)**
+
+> [!NOTE]
+> If the live link shows an older version, go to the Streamlit Cloud dashboard → find this app → click **Manage app → ⋮ → Reboot app** to load the latest code from `main`.
+
+**Run locally:**
 ```bash
 streamlit run app.py
 ```

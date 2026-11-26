@@ -8,6 +8,12 @@
 [![SQLite](https://img.shields.io/badge/SQLite-Audit%20Store-003B57.svg?logo=sqlite&logoColor=white)](https://www.sqlite.org/)
 [![License](https://img.shields.io/badge/License-MIT-16A34A.svg)](https://opensource.org/licenses/MIT)
 
+## 🌐 Live Interactive Application
+
+[![Project Demo](https://img.shields.io/badge/Project%20Demo-Live%20on%20Streamlit-16A34A?style=for-the-badge&logo=streamlit&logoColor=white)](https://shivanshi-27-credit-card-fraud-detection-app-oq4h2h.streamlit.app/)
+
+> **Open Live Dashboard:** https://shivanshi-27-credit-card-fraud-detection-app-oq4h2h.streamlit.app/
+
 ---
 
 ## 1. Project Introduction

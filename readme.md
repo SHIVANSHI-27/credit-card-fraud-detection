@@ -1,18 +1,21 @@
 # SentinelGuard — Credit Card Fraud Detection & Transaction Analytics
 
 [![Python](https://img.shields.io/badge/Python-3.10%2B-0F172A.svg?logo=python&logoColor=white)](https://www.python.org/)
-[![Streamlit](https://img.shields.io/badge/Streamlit-1.50%2B-FF4B4B.svg?logo=streamlit&logoColor=white)](https://shivanshi-27-credit-card-fraud-detection-app-oq4h2h.streamlit.app/)
+[![Streamlit](https://img.shields.io/badge/Streamlit-1.50%2B-FF4B4B.svg?logo=streamlit&logoColor=white)](https://streamlit.io/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-REST%20API-009688.svg?logo=fastapi&logoColor=white)](api/main.py)
 [![Scikit-Learn](https://img.shields.io/badge/scikit--learn-Pipeline-F7931E.svg?logo=scikit-learn&logoColor=white)](https://scikit-learn.org/)
 [![XGBoost](https://img.shields.io/badge/XGBoost-Gradient%20Boosting-EB3C00.svg?logo=xgboost&logoColor=white)](https://xgboost.readthedocs.io/)
 [![SHAP](https://img.shields.io/badge/SHAP-TreeExplainer-0F172A.svg)](https://shap.readthedocs.io/)
 [![SQLite](https://img.shields.io/badge/SQLite-Audit%20Store-003B57.svg?logo=sqlite&logoColor=white)](https://www.sqlite.org/)
 [![License](https://img.shields.io/badge/License-MIT-16A34A.svg)](https://opensource.org/licenses/MIT)
 
-## 🌐 Live Interactive Application
+## 🌐 Live Deployment & Quick Launch
 
-[![Project Demo](https://img.shields.io/badge/Project%20Demo-Live%20on%20Streamlit-16A34A?style=for-the-badge&logo=streamlit&logoColor=white)](https://shivanshi-27-credit-card-fraud-detection-app-oq4h2h.streamlit.app/)
+[![Deploy to Streamlit Cloud](https://img.shields.io/badge/Deploy-Streamlit%20Community%20Cloud-FF4B4B?style=for-the-badge&logo=streamlit&logoColor=white)](https://share.streamlit.io/deploy?repository=SHIVANSHI-27/credit-card-fraud-detection&branch=main&mainModule=app.py)
 
-> **Open Live Dashboard:** https://shivanshi-27-credit-card-fraud-detection-app-oq4h2h.streamlit.app/
+```bash
+streamlit run app.py
+```
 
 ---
 
@@ -94,7 +97,9 @@ flowchart TD
         ETL_T -->|Valid Rows| INF["Inference Service (fraud_pipeline.joblib)"]
         ETL_T -->|Invalid Rows| REJ["Rejected Records CSV Report"]
         VAL_S --> INF
+        API["FastAPI Scoring API (api/main.py)"] --> INF
         INF --> SHAP["SHAP TreeExplainer Service"]
+        INF --> DRIFT["PSI Data Drift Monitor (services/drift_service.py)"]
         INF --> DB["SQLite Repository (data/sentinelguard.db)"]
         DB --> ANALYTICS["SQL Analytics & Audit Views"]
     end
@@ -104,7 +109,7 @@ flowchart TD
 
 ## 6. Data-Processing Workflow (Batch ETL)
 
-Batch uploads flow through three explicit stages in [pipeline/etl.py](file:///C:/Users/shiva/.gemini/antigravity/scratch/credit-card-fraud-detection/pipeline/etl.py) without modifying uploaded source bytes:
+Batch uploads flow through three explicit stages in [pipeline/etl.py](pipeline/etl.py) without modifying uploaded source bytes:
 
 1. **Extract (`extract_csv`):**
    - Validates `.csv` file extension, non-empty payload, absence of binary NUL bytes, UTF-8/Latin-1 decoding, non-zero row count, and presence of all 29 required features (`V1`–`V28`, `Amount`).
@@ -120,7 +125,7 @@ Batch uploads flow through three explicit stages in [pipeline/etl.py](file:///C:
 
 ## 7. Database Schema
 
-SentinelGuard uses a normalized 3-table SQLite schema ([database/schema.py](file:///C:/Users/shiva/.gemini/antigravity/scratch/credit-card-fraud-detection/database/schema.py)) stored locally at `data/sentinelguard.db` (git-ignored):
+SentinelGuard uses a normalized 3-table SQLite schema ([database/schema.py](database/schema.py)) stored locally at `data/sentinelguard.db` (git-ignored):
 
 ```mermaid
 erDiagram
@@ -166,7 +171,7 @@ erDiagram
     }
 ```
 
-Key SQL engineering safeguards in [database/repository.py](file:///C:/Users/shiva/.gemini/antigravity/scratch/credit-card-fraud-detection/database/repository.py):
+Key SQL engineering safeguards in [database/repository.py](database/repository.py):
 - **Parameterized SQL:** All inserts and `SELECT ... WHERE` filters use `?` bound parameters exclusively.
 - **Deduplication & Idempotency:** `ON CONFLICT(transaction_id) DO NOTHING` avoids duplicate `transactions` rows, and partial unique index `idx_pred_unique_batch_tx` prevents duplicate `(transaction_id, batch_id)` records.
 - **SQL Analytics:** Server-side `GROUP BY`, `CASE WHEN`, `JOIN`, and `CTE` queries power dashboard KPIs, risk-tier amount distributions, and batch rejection/fraud rate summaries.
@@ -182,7 +187,7 @@ In the original script and notebook, `StandardScaler().fit_transform(df["Amount"
 1. Drop exact duplicates (`284,807` → `283,726` rows, `473` frauds) and exclude `Time`.
 2. Perform stratified 80/20 `train_test_split(..., stratify=y, random_state=42)` **before** fitting any preprocessor (`226,980` train / `56,746` test).
 3. Fit a Scikit-learn `ColumnTransformer` (`StandardScaler` on `["Amount"]`, passthrough on `V1`–`V28`, `set_output(transform="pandas")`) exclusively on `X_train` inside a unified `sklearn.pipeline.Pipeline` (`train_only_amount_mean = 88.3871`, `train_only_amount_std = 245.7665` vs. leaked full-dataset `mean = 88.4727`, `std = 250.3990`).
-4. Serialize the winning `Pipeline` to `models/fraud_pipeline.joblib` (plus synced `model.joblib` and NumPy-compatible `scaler.joblib`), and save all test-split metrics, confusion matrices, and threshold sweeps (`0.05`–`0.95`) to [models/evaluation_metrics.json](file:///C:/Users/shiva/.gemini/antigravity/scratch/credit-card-fraud-detection/models/evaluation_metrics.json).
+4. Serialize the winning `Pipeline` to `models/fraud_pipeline.joblib` (plus synced `model.joblib` and NumPy-compatible `scaler.joblib`), and save all test-split metrics, confusion matrices, and threshold sweeps (`0.05`–`0.95`) to [models/evaluation_metrics.json](models/evaluation_metrics.json).
 
 ---
 
@@ -199,7 +204,7 @@ All metrics below were measured on the **unseen stratified 20% test split (`56,7
 > [!NOTE]
 > - **Random Forest** metrics remained numerically consistent with the earlier 100-tree benchmark because decision-tree split order is invariant to positive affine scaling (`(x - mean)/std`), while fixing the deployed artifact ensures production inference actually uses this 100-tree full-dataset model rather than the old 50-tree undersampled fallback.
 > - **XGBoost** metrics shifted slightly (`F1: 0.8095`, `ROC-AUC: 0.9695`) due to training-only `Amount` scaling shifting histogram split boundaries alongside `xgboost 3.4.1`.
-> - **TensorFlow Keras DNN** could not execute locally because Windows Application Control blocked `_pywrap_tf_session`; rather than retaining old hard-coded fallback metrics, [pipeline/trainer.py](file:///C:/Users/shiva/.gemini/antigravity/scratch/credit-card-fraud-detection/pipeline/trainer.py) evaluated a genuine Scikit-learn `MLPClassifier` (`128-64-32`) `Pipeline` on the identical test split. The Keras DNN remains runnable in Google Colab via [credit-card-fraud-detection-colab.ipynb](file:///C:/Users/shiva/.gemini/antigravity/scratch/credit-card-fraud-detection/credit-card-fraud-detection-colab.ipynb).
+> - **TensorFlow Keras DNN** could not execute locally because Windows Application Control blocked `_pywrap_tf_session`; rather than retaining old hard-coded fallback metrics, [pipeline/trainer.py](pipeline/trainer.py) evaluated a genuine Scikit-learn `MLPClassifier` (`128-64-32`) `Pipeline` on the identical test split. The Keras DNN remains runnable in Google Colab via [credit-card-fraud-detection-colab.ipynb](credit-card-fraud-detection-colab.ipynb).
 
 ---
 
@@ -303,7 +308,7 @@ Launch locally via `streamlit run app.py` to explore all six interactive views (
 2. **Adapted Baseline Benchmark:**
    - Initial multi-model exploration (Random Forest, XGBoost, Dense Neural Network) adapted from **[Axel Zaragoza](https://www.kaggle.com/code/axelzar/credit-card-fraud-detection-rf-xgb-nn)** (2025).
 3. **Original SentinelGuard Engineering Contributions (`SHIVANSHI-27`):**
-   - Modular multi-page fintech UI (`app.py`, `pages/`, `views/`, `components/`), leakage-free Scikit-learn `Pipeline` refactoring & real test-split evaluation (`pipeline/trainer.py`), SQLite relational schema & parameterized analytics repository (`database/`), structured batch ETL pipeline with isolated rejected-row reporting (`pipeline/etl.py`), genuine SHAP `TreeExplainer` integration (`services/explainability_service.py`), CSV audit reporting (`services/report_service.py`), and `pytest` test suite (`tests/`).
+   - Modular multi-page fintech UI (`app.py`, `pages/`, `views/`, `components/`), leakage-free Scikit-learn `Pipeline` refactoring & real test-split evaluation (`pipeline/trainer.py`), SQLite relational schema & parameterized analytics repository (`database/`), structured batch ETL pipeline with isolated rejected-row reporting (`pipeline/etl.py`), genuine SHAP `TreeExplainer` integration (`services/explainability_service.py`), PSI data-drift monitor (`services/drift_service.py`), FastAPI scoring endpoint (`api/main.py`), CSV/JSON audit reporting (`services/report_service.py`), GitHub Actions CI (`.github/workflows/ci.yml`), and `pytest` test suite (`tests/`).
 
 ---
 

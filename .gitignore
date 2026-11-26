@@ -1,15 +1,20 @@
-# Large dataset files (GitHub blocks files > 100MB)
+# Large dataset files & local runtime data (GitHub blocks files > 100MB)
 creditcard.csv
 *.csv
 *.zip
+data/
+*.db
+*.sqlite
+*.sqlite3
 
 # Virtual Environments
 venv/
 env/
 .venv/
 
-# Python cache & compiled files
+# Python cache & test artifacts
 __pycache__/
+.pytest_cache/
 *.py[cod]
 *$py.class
 *.pyd
